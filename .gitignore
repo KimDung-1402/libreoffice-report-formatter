@@ -9,5 +9,6 @@ __pycache__/
 # Build artifacts (keep release .oxt if desired, or track explicitly)
 build/
 *.tmp
+.~lock.*#
 .DS_Store
 Thumbs.db
