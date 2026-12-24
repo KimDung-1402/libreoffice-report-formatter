@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dlg:window PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "dialog.dtd">
+<dlg:window
+    xmlns:dlg="http://openoffice.org/2000/dialog"
+    xmlns:script="http://openoffice.org/2000/script"
+    dlg:id="ReportFormatterPanel"
+    dlg:left="0"
+    dlg:top="0"
+    dlg:width="156"
+    dlg:height="272"
+    dlg:closeable="false"
+    dlg:moveable="false">
+  <dlg:bulletinboard>
+    <!-- Section 1: Text & Paragraph formatting -->
+    <dlg:fixedline dlg:id="flText" dlg:tab-index="0" dlg:left="4" dlg:top="4" dlg:width="148" dlg:height="10" dlg:value="Định dạng văn bản (Toàn tài liệu)"/>
+
+    <dlg:text dlg:id="lblFont" dlg:tab-index="1" dlg:left="6" dlg:top="18" dlg:width="56" dlg:height="12" dlg:value="Font chữ:" dlg:valign="center"/>
+    <dlg:combobox dlg:id="cmbFont" dlg:tab-index="2" dlg:left="64" dlg:top="17" dlg:width="86" dlg:height="13" dlg:spin="true"/>
+
+    <dlg:text dlg:id="lblFontSize" dlg:tab-index="3" dlg:left="6" dlg:top="35" dlg:width="56" dlg:height="12" dlg:value="Cỡ chữ (pt):" dlg:valign="center"/>
+    <dlg:numericfield dlg:id="numFontSize" dlg:tab-index="4" dlg:left="64" dlg:top="34" dlg:width="86" dlg:height="13" dlg:decimal-accuracy="1" dlg:value="13" dlg:value-min="4" dlg:value-max="200" dlg:value-step="1" dlg:spin="true"/>
+
+    <dlg:text dlg:id="lblAlign" dlg:tab-index="5" dlg:left="6" dlg:top="52" dlg:width="56" dlg:height="12" dlg:value="Căn lề:" dlg:valign="center"/>
+    <dlg:menulist dlg:id="lstAlign" dlg:tab-index="6" dlg:left="64" dlg:top="51" dlg:width="86" dlg:height="13" dlg:spin="true"/>
+
+    <dlg:text dlg:id="lblSpacing" dlg:tab-index="7" dlg:left="6" dlg:top="69" dlg:width="56" dlg:height="12" dlg:value="Giãn dòng (%):" dlg:valign="center"/>
+    <dlg:numericfield dlg:id="numSpacing" dlg:tab-index="8" dlg:left="64" dlg:top="68" dlg:width="86" dlg:height="13" dlg:decimal-accuracy="0" dlg:value="130" dlg:value-min="50" dlg:value-max="500" dlg:value-step="5" dlg:spin="true"/>
+
+    <dlg:text dlg:id="lblIndent" dlg:tab-index="9" dlg:left="6" dlg:top="86" dlg:width="56" dlg:height="12" dlg:value="Thụt dòng (cm):" dlg:valign="center"/>
+    <dlg:numericfield dlg:id="numIndent" dlg:tab-index="10" dlg:left="64" dlg:top="85" dlg:width="86" dlg:height="13" dlg:decimal-accuracy="2" dlg:value="0" dlg:value-min="0" dlg:value-max="5" dlg:value-step="0.25" dlg:spin="true"/>
+
+    <dlg:text dlg:id="lblBottomMargin" dlg:tab-index="11" dlg:left="6" dlg:top="103" dlg:width="56" dlg:height="12" dlg:value="Cách đoạn (pt):" dlg:valign="center"/>
+    <dlg:numericfield dlg:id="numBottomMargin" dlg:tab-index="12" dlg:left="64" dlg:top="102" dlg:width="86" dlg:height="13" dlg:decimal-accuracy="1" dlg:value="6" dlg:value-min="0" dlg:value-max="72" dlg:value-step="1" dlg:spin="true"/>
+
+    <!-- Section 2: Batch Table Formatting -->
+    <dlg:fixedline dlg:id="flTables" dlg:tab-index="13" dlg:left="4" dlg:top="121" dlg:width="148" dlg:height="10" dlg:value="Định dạng hàng loạt tất cả bảng"/>
+
+    <dlg:checkbox dlg:id="chkTableEnable" dlg:tab-index="14" dlg:left="6" dlg:top="135" dlg:width="144" dlg:height="12" dlg:value="Áp dụng đồng loạt cho mọi bảng" dlg:checked="true"/>
+
+    <dlg:text dlg:id="lblTableStyle" dlg:tab-index="15" dlg:left="6" dlg:top="151" dlg:width="56" dlg:height="12" dlg:value="Kiểu bảng:" dlg:valign="center"/>
+    <dlg:menulist dlg:id="lstTableStyle" dlg:tab-index="16" dlg:left="64" dlg:top="150" dlg:width="86" dlg:height="13" dlg:spin="true"/>
+
+    <dlg:text dlg:id="lblTableSize" dlg:tab-index="17" dlg:left="6" dlg:top="168" dlg:width="56" dlg:height="12" dlg:value="Cỡ chữ bảng:" dlg:valign="center"/>
+    <dlg:numericfield dlg:id="numTableSize" dlg:tab-index="18" dlg:left="64" dlg:top="167" dlg:width="86" dlg:height="13" dlg:decimal-accuracy="1" dlg:value="12" dlg:value-min="6" dlg:value-max="72" dlg:value-step="1" dlg:spin="true"/>
+
+    <dlg:checkbox dlg:id="chkHeaderBold" dlg:tab-index="19" dlg:left="6" dlg:top="185" dlg:width="144" dlg:height="12" dlg:value="In đậm &amp; căn giữa hàng tiêu đề" dlg:checked="true"/>
+
+    <!-- Section 3: Actions -->
+    <dlg:fixedline dlg:id="flActions" dlg:tab-index="20" dlg:left="4" dlg:top="201" dlg:width="148" dlg:height="8" dlg:value=""/>
+
+    <dlg:button dlg:id="btnApply" dlg:tab-index="21" dlg:left="6" dlg:top="211" dlg:width="144" dlg:height="18" dlg:value="Chuẩn hóa toàn bộ (1-Click)"/>
+    <dlg:button dlg:id="btnSave" dlg:tab-index="22" dlg:left="6" dlg:top="232" dlg:width="70" dlg:height="15" dlg:value="Lưu config.json"/>
+    <dlg:button dlg:id="btnReset" dlg:tab-index="23" dlg:left="80" dlg:top="232" dlg:width="70" dlg:height="15" dlg:value="Mặc định"/>
+
+    <dlg:text dlg:id="lblStatus" dlg:tab-index="24" dlg:left="6" dlg:top="250" dlg:width="144" dlg:height="20" dlg:value="Sẵn sàng (đọc từ config.json)" dlg:multiline="true"/>
+  </dlg:bulletinboard>
+</dlg:window>
