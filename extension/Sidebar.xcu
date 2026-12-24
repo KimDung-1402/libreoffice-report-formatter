@@ -44,7 +44,7 @@
           <value xml:lang="vi">Cấu hình &amp; Định dạng hàng loạt</value>
         </prop>
         <prop oor:name="TitleBarIsOptional" oor:type="xs:boolean">
-          <value>false</value>
+          <value>true</value>
         </prop>
         <prop oor:name="Id" oor:type="xs:string">
           <value>ReportFormatterPanel</value>

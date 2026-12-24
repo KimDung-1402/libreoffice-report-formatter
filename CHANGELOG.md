@@ -2,6 +2,14 @@
 
 Mọi thay đổi đáng chú ý của dự án **LibreOffice Writer 1-Click Report Formatter** được ghi nhận trong tệp này theo định dạng [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy ước đánh phiên bản [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-24
+
+### Fixed
+- **Khắc phục lỗi bảng Sidebar bị trôi lơ lửng ở góc trên bên trái trên Windows (`fix/sidebar-panel-docking`):**
+  - Nguyên nhân gốc: `ContainerWindowProvider.createContainerWindow` khởi tạo `UnoControlDialog` (`ModelessDialog`), không thể nhúng làm widget con vào `VclBin` của LibreOffice Sidebar (`SalInstanceContainer::CreateChildFrame`).
+  - Giải pháp: Chuyển `extension/sidebar_panel.py` sang sử dụng cửa sổ con thuần **`com.sun.star.awt.UnoControlContainer`** (`createPeer(toolkit, parent_window)`), triển khai đầy đủ `XComponent` (`dispose`) và `XWindowListener` để tự co giãn theo độ rộng Sidebar và đóng/ẩn gọn khi chuyển Deck.
+  - Bật `TitleBarIsOptional = true` trong `extension/Sidebar.xcu` để nội dung hiển thị ngay lập tức trong Deck `Chuẩn hóa báo cáo` ở thanh bên phải.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

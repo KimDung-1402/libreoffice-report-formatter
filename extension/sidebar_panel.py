@@ -3,12 +3,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 """
-LibreOffice Writer Sidebar Deck & Panel UNO Component (`v1.1.0`).
+LibreOffice Writer Sidebar Deck & Panel UNO Component (`v1.1.1`).
 
-Provides an interactive native Sidebar panel inside LibreOffice Writer
-allowing users to configure text, paragraph, and batch table formatting
-options directly in the UI, save them to `config.json`, and execute 1-Click
-batch formatting across the active document.
+Embeds a native child `com.sun.star.awt.UnoControlContainer` directly inside
+the Sidebar Deck's `ParentWindow` (`VclBin`) — avoiding `UnoControlDialog`'s
+top-level/floating window behavior on Windows — with dynamic width layout,
+proper `XComponent` disposal, and two-way sync with `config.json`.
 """
 
 import os
@@ -23,8 +23,9 @@ import chuan_hoa_bao_cao as formatter  # noqa: E402
 try:
     import uno
     import unohelper
-    from com.sun.star.awt import XActionListener, XDialogEventHandler
-    from com.sun.star.lang import XServiceInfo
+    from com.sun.star.awt import XActionListener, XWindowListener
+    from com.sun.star.awt.PosSize import POSSIZE
+    from com.sun.star.lang import XComponent, XServiceInfo
     from com.sun.star.ui import (
         LayoutSize,
         XSidebarPanel,
@@ -37,6 +38,7 @@ try:
 except ImportError:
     uno = None
     unohelper = None
+    POSSIZE = 15
     HAS_UNO = False
 
 
@@ -44,9 +46,6 @@ FACTORY_IMPL_NAME = "org.libreoffice.reportformatter.SidebarPanelFactory"
 FACTORY_SERVICES = ("com.sun.star.ui.UIElementFactory",)
 PANEL_RESOURCE_URL = (
     "private:resource/toolpanel/org.libreoffice.reportformatter.PanelFactory/ReportFormatterPanel"
-)
-PANEL_XDL_URL = (
-    "vnd.sun.star.extension://org.libreoffice.reportformatter/dialogs/ReportFormatterPanel.xdl"
 )
 
 COMMON_FONTS = (
@@ -77,39 +76,56 @@ TABLE_STYLE_ITEMS = (
 
 if HAS_UNO:
 
-    class _DummyDialogHandler(unohelper.Base, XDialogEventHandler):
-        def callHandlerMethod(self, _dialog, _event, _method_name):
-            return False
-
-        def getSupportedMethodNames(self):
-            return ()
-
-
     class ReportFormatterSidebarPanel(
         unohelper.Base,
         XUIElement,
         XToolPanel,
         XSidebarPanel,
+        XComponent,
+        XWindowListener,
         XActionListener,
     ):
-        """Interactive Sidebar Panel bound to `config.json` and active Writer doc."""
+        """Native child-container Sidebar Panel embedded inside the Writer Sidebar."""
 
         def __init__(self, ctx, frame, parent_window, resource_url):
             self.ctx = ctx
             self.frame = frame
+            self._parent_window = parent_window
             self.resource_url = resource_url
+            self._event_listeners = []
+            self._controls = {}
             self._window = None
+            self._disposed = False
 
             smgr = ctx.getServiceManager()
-            cwp = smgr.createInstanceWithContext(
-                "com.sun.star.awt.ContainerWindowProvider", ctx
+            toolkit = smgr.createInstanceWithContext("com.sun.star.awt.Toolkit", ctx)
+            container = smgr.createInstanceWithContext(
+                "com.sun.star.awt.UnoControlContainer", ctx
             )
-            self._window = cwp.createContainerWindow(
-                PANEL_XDL_URL, "", parent_window, _DummyDialogHandler()
+            c_model = smgr.createInstanceWithContext(
+                "com.sun.star.awt.UnoControlContainerModel", ctx
             )
-            self._init_controls()
+            container.setModel(c_model)
+            container.createPeer(toolkit, parent_window)
+            self._window = container
+
+            self._build_controls(smgr)
             self._load_config_into_ui()
+
+            try:
+                rect = parent_window.getPosSize()
+                init_w = rect.Width if rect.Width >= 240 else 280
+                init_h = rect.Height if rect.Height >= 460 else 500
+            except Exception:
+                init_w, init_h = 280, 500
+
+            self._layout(init_w, init_h)
             self._window.setVisible(True)
+
+            try:
+                parent_window.addWindowListener(self)
+            except Exception:
+                pass
 
         # --- XUIElement ---
         @property
@@ -132,6 +148,9 @@ if HAS_UNO:
         def Window(self):
             return self._window
 
+        def getWindow(self):
+            return self._window
+
         def createAccessible(self, _parent):
             if self._window is not None:
                 try:
@@ -141,40 +160,287 @@ if HAS_UNO:
             return None
 
         # --- XSidebarPanel ---
-        def getHeightForWidth(self, _width):
-            return LayoutSize(440, 620, 480)
+        def getHeightForWidth(self, width):
+            if width and width >= 220:
+                self._layout(width, 510)
+            return LayoutSize(470, 680, 510)
 
         def getMinimalWidth(self):
-            return 250
+            return 260
 
-        # --- UI setup & synchronization ---
-        def _ctrl(self, name):
-            if self._window is None:
-                return None
-            return self._window.getControl(name)
+        # --- XComponent ---
+        def dispose(self):
+            if self._disposed:
+                return
+            self._disposed = True
+            try:
+                if self._parent_window is not None:
+                    self._parent_window.removeWindowListener(self)
+            except Exception:
+                pass
+            try:
+                if self._window is not None:
+                    self._window.setVisible(False)
+                    self._window.dispose()
+            except Exception:
+                pass
+            self._window = None
+            self._controls.clear()
+            for listener in list(self._event_listeners):
+                try:
+                    listener.disposing(uno.createUnoStruct("com.sun.star.lang.EventObject"))
+                except Exception:
+                    pass
+            self._event_listeners.clear()
 
-        def _init_controls(self):
-            cmb_font = self._ctrl("cmbFont")
-            if cmb_font is not None:
-                cmb_font.addItems(COMMON_FONTS, 0)
+        def addEventListener(self, listener):
+            if listener not in self._event_listeners:
+                self._event_listeners.append(listener)
 
-            lst_align = self._ctrl("lstAlign")
-            if lst_align is not None:
-                lst_align.addItems(tuple(label for _, label in ALIGN_ITEMS), 0)
+        def removeEventListener(self, listener):
+            if listener in self._event_listeners:
+                self._event_listeners.remove(listener)
 
-            lst_tstyle = self._ctrl("lstTableStyle")
-            if lst_tstyle is not None:
-                lst_tstyle.addItems(tuple(label for _, label in TABLE_STYLE_ITEMS), 0)
+        # --- XWindowListener ---
+        def windowResized(self, event):
+            if self._disposed or self._window is None:
+                return
+            try:
+                w = event.Width if event.Width >= 220 else 260
+                h = event.Height if event.Height >= 460 else 510
+                self._layout(w, h)
+            except Exception:
+                pass
 
-            for btn_name, cmd in (
-                ("btnApply", "apply"),
-                ("btnSave", "save"),
-                ("btnReset", "reset"),
+        def windowMoved(self, _event):
+            pass
+
+        def windowShown(self, _event):
+            if self._window is not None and not self._disposed:
+                try:
+                    self._window.setVisible(True)
+                except Exception:
+                    pass
+
+        def windowHidden(self, _event):
+            if self._window is not None and not self._disposed:
+                try:
+                    self._window.setVisible(False)
+                except Exception:
+                    pass
+
+        def disposing(self, _source):
+            pass
+
+        # --- Control construction ---
+        def _add_ctrl(self, smgr, name, ctrl_type, props):
+            ctrl = smgr.createInstanceWithContext(
+                f"com.sun.star.awt.UnoControl{ctrl_type}", self.ctx
+            )
+            model = smgr.createInstanceWithContext(
+                f"com.sun.star.awt.UnoControl{ctrl_type}Model", self.ctx
+            )
+            for k, v in props.items():
+                try:
+                    model.setPropertyValue(k, v)
+                except Exception:
+                    pass
+            ctrl.setModel(model)
+            self._window.addControl(name, ctrl)
+            self._controls[name] = ctrl
+            return ctrl
+
+        def _build_controls(self, smgr):
+            # Section 1: Text & Paragraph
+            self._add_ctrl(smgr, "flText", "FixedLine", {"Label": "Định dạng văn bản (Toàn tài liệu)"})
+
+            self._add_ctrl(smgr, "lblFont", "FixedText", {"Label": "Font chữ:", "VerticalAlign": 1})
+            cmb_font = self._add_ctrl(smgr, "cmbFont", "ComboBox", {"Dropdown": True})
+            cmb_font.addItems(COMMON_FONTS, 0)
+
+            self._add_ctrl(smgr, "lblFontSize", "FixedText", {"Label": "Cỡ chữ (pt):", "VerticalAlign": 1})
+            self._add_ctrl(
+                smgr,
+                "numFontSize",
+                "NumericField",
+                {
+                    "DecimalAccuracy": 1,
+                    "ValueMin": 4.0,
+                    "ValueMax": 200.0,
+                    "ValueStep": 1.0,
+                    "Spin": True,
+                },
+            )
+
+            self._add_ctrl(smgr, "lblAlign", "FixedText", {"Label": "Căn lề:", "VerticalAlign": 1})
+            lst_align = self._add_ctrl(smgr, "lstAlign", "ListBox", {"Dropdown": True})
+            lst_align.addItems(tuple(label for _, label in ALIGN_ITEMS), 0)
+
+            self._add_ctrl(smgr, "lblSpacing", "FixedText", {"Label": "Giãn dòng (%):", "VerticalAlign": 1})
+            self._add_ctrl(
+                smgr,
+                "numSpacing",
+                "NumericField",
+                {
+                    "DecimalAccuracy": 0,
+                    "ValueMin": 50.0,
+                    "ValueMax": 500.0,
+                    "ValueStep": 5.0,
+                    "Spin": True,
+                },
+            )
+
+            self._add_ctrl(smgr, "lblIndent", "FixedText", {"Label": "Thụt dòng (cm):", "VerticalAlign": 1})
+            self._add_ctrl(
+                smgr,
+                "numIndent",
+                "NumericField",
+                {
+                    "DecimalAccuracy": 2,
+                    "ValueMin": 0.0,
+                    "ValueMax": 5.0,
+                    "ValueStep": 0.25,
+                    "Spin": True,
+                },
+            )
+
+            self._add_ctrl(smgr, "lblBottomMargin", "FixedText", {"Label": "Cách đoạn (pt):", "VerticalAlign": 1})
+            self._add_ctrl(
+                smgr,
+                "numBottomMargin",
+                "NumericField",
+                {
+                    "DecimalAccuracy": 1,
+                    "ValueMin": 0.0,
+                    "ValueMax": 72.0,
+                    "ValueStep": 1.0,
+                    "Spin": True,
+                },
+            )
+
+            # Section 2: Batch Table Formatting
+            self._add_ctrl(smgr, "flTables", "FixedLine", {"Label": "Định dạng hàng loạt tất cả bảng"})
+            self._add_ctrl(
+                smgr,
+                "chkTableEnable",
+                "CheckBox",
+                {"Label": "Áp dụng đồng loạt cho mọi bảng", "State": 1},
+            )
+
+            self._add_ctrl(smgr, "lblTableStyle", "FixedText", {"Label": "Kiểu bảng:", "VerticalAlign": 1})
+            lst_tstyle = self._add_ctrl(smgr, "lstTableStyle", "ListBox", {"Dropdown": True})
+            lst_tstyle.addItems(tuple(label for _, label in TABLE_STYLE_ITEMS), 0)
+
+            self._add_ctrl(smgr, "lblTableSize", "FixedText", {"Label": "Cỡ chữ bảng:", "VerticalAlign": 1})
+            self._add_ctrl(
+                smgr,
+                "numTableSize",
+                "NumericField",
+                {
+                    "DecimalAccuracy": 1,
+                    "ValueMin": 6.0,
+                    "ValueMax": 72.0,
+                    "ValueStep": 1.0,
+                    "Spin": True,
+                },
+            )
+
+            self._add_ctrl(
+                smgr,
+                "chkHeaderBold",
+                "CheckBox",
+                {"Label": "In đậm & căn giữa hàng tiêu đề", "State": 1},
+            )
+
+            # Section 3: Action buttons & live status
+            self._add_ctrl(smgr, "flActions", "FixedLine", {"Label": ""})
+
+            btn_apply = self._add_ctrl(
+                smgr, "btnApply", "Button", {"Label": "Chuẩn hóa toàn bộ (1-Click)"}
+            )
+            btn_apply.setActionCommand("apply")
+            btn_apply.addActionListener(self)
+
+            btn_save = self._add_ctrl(smgr, "btnSave", "Button", {"Label": "Lưu config.json"})
+            btn_save.setActionCommand("save")
+            btn_save.addActionListener(self)
+
+            btn_reset = self._add_ctrl(smgr, "btnReset", "Button", {"Label": "Mặc định"})
+            btn_reset.setActionCommand("reset")
+            btn_reset.addActionListener(self)
+
+            self._add_ctrl(
+                smgr,
+                "lblStatus",
+                "FixedText",
+                {"Label": "Sẵn sàng (đọc từ config.json)", "MultiLine": True},
+            )
+
+        def _layout(self, width, height):
+            if self._window is None or self._disposed:
+                return
+            w = max(int(width), 240)
+            h = max(int(height), 470)
+            self._window.setPosSize(0, 0, w, h, POSSIZE)
+
+            pad = 8
+            inner_w = w - 2 * pad
+            lbl_w = min(104, max(84, int(inner_w * 0.40)))
+            ctrl_x = pad + lbl_w + 6
+            ctrl_w = max(90, inner_w - lbl_w - 6)
+            row_h = 24
+            gap = 6
+            y = 6
+
+            def place(name, x, top, cw, ch):
+                c = self._controls.get(name)
+                if c is not None:
+                    c.setPosSize(int(x), int(top), int(cw), int(ch), POSSIZE)
+
+            # Section 1
+            place("flText", pad, y, inner_w, 18)
+            y += 22
+            for lbl_name, ctrl_name in (
+                ("lblFont", "cmbFont"),
+                ("lblFontSize", "numFontSize"),
+                ("lblAlign", "lstAlign"),
+                ("lblSpacing", "numSpacing"),
+                ("lblIndent", "numIndent"),
+                ("lblBottomMargin", "numBottomMargin"),
             ):
-                btn = self._ctrl(btn_name)
-                if btn is not None:
-                    btn.setActionCommand(cmd)
-                    btn.addActionListener(self)
+                place(lbl_name, pad, y, lbl_w, row_h)
+                place(ctrl_name, ctrl_x, y, ctrl_w, row_h)
+                y += row_h + gap
+
+            # Section 2
+            y += 4
+            place("flTables", pad, y, inner_w, 18)
+            y += 22
+            place("chkTableEnable", pad, y, inner_w, 20)
+            y += 24
+            for lbl_name, ctrl_name in (
+                ("lblTableStyle", "lstTableStyle"),
+                ("lblTableSize", "numTableSize"),
+            ):
+                place(lbl_name, pad, y, lbl_w, row_h)
+                place(ctrl_name, ctrl_x, y, ctrl_w, row_h)
+                y += row_h + gap
+            place("chkHeaderBold", pad, y, inner_w, 20)
+            y += 24
+
+            # Section 3
+            place("flActions", pad, y, inner_w, 10)
+            y += 14
+            place("btnApply", pad, y, inner_w, 30)
+            y += 36
+            half_w = (inner_w - 6) // 2
+            place("btnSave", pad, y, half_w, 26)
+            place("btnReset", pad + half_w + 6, y, inner_w - half_w - 6, 26)
+            y += 32
+            place("lblStatus", pad, y, inner_w, 42)
+
+        def _ctrl(self, name):
+            return self._controls.get(name)
 
         def _apply_config_to_controls(self, cfg):
             cmb_font = self._ctrl("cmbFont")
@@ -324,9 +590,6 @@ if HAS_UNO:
                     self._set_status("Đã khôi phục mặc định (Times New Roman 13pt, 130%).")
             except Exception as exc:
                 self._set_status(f"Lỗi: {exc}")
-
-        def disposing(self, _source):
-            pass
 
 
     class ReportFormatterPanelFactory(

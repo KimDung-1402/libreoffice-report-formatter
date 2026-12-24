@@ -1,7 +1,7 @@
 # LibreOffice Writer — Chuẩn hóa định dạng báo cáo (1-Click Report Formatter)
 
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](LICENSE)
-[![Release: v1.1.0](https://img.shields.io/badge/Release-v1.1.0-blue.svg)](CHANGELOG.md)
+[![Release: v1.1.1](https://img.shields.io/badge/Release-v1.1.1-blue.svg)](CHANGELOG.md)
 [![LibreOffice: 7.0+](https://img.shields.io/badge/LibreOffice-7.0%2B-green.svg)](https://www.libreoffice.org/)
 
 Tiện ích mở rộng (**LibreOffice Extension — `.oxt`**) mã nguồn mở cho **LibreOffice Writer**, tích hợp đồng thời nút **"Chuẩn hóa định dạng báo cáo (1-Click Format)"** trên thanh công cụ **Standard** và bảng cấu hình trực quan **Sidebar Deck ("Chuẩn hóa báo cáo")** ngay trên thanh bên của Writer. Chỉ với **1 lần bấm**, toàn bộ văn bản, đoạn văn và **tất cả các bảng** trong tài liệu được chuẩn hóa đồng loạt theo cấu hình trong `config.json`.
