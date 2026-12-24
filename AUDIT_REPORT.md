@@ -48,3 +48,20 @@ Trước khi thiết kế và lập trình tiện ích mở rộng **Chuẩn hó
 1. **Chưa tồn tại tính năng gộp (Confirmed Gap):** Cả mã nguồn gốc `LibreOffice/core` lẫn bản cài đặt LibreOffice `26.8.4.1` trên máy đều **chưa có sẵn** nút bấm, lệnh UNO hay macro 1-click nào gộp đồng thời 4 thông số định dạng báo cáo (`Times New Roman`, `13pt`, `Justify`, `Proportional 130%`).
 2. **Chỉ có các lệnh định dạng rời rạc:** Để chuẩn hóa một tài liệu báo cáo theo quy chuẩn trên, người dùng hiện phải chọn toàn bộ văn bản (`Ctrl+A`) và thao tác thủ công qua ít nhất 4 bước rời rạc (đặc biệt phải mở hộp thoại *Paragraph* để nhập tay giãn dòng `130%` vì menu nhanh chỉ có `1.0`, `1.15`, `1.5`, `2.0`).
 3. **Đề xuất hướng phát triển:** Phát triển tiện ích mở rộng (`.oxt`) độc lập cho LibreOffice Writer sử dụng **Python UNO API** (`ProtocolHandler` + `Addons.xcu`), tích hợp nút **"Chuẩn hóa định dạng báo cáo"** lên thanh công cụ **Standard** và hỗ trợ đọc cấu hình động từ `config.json` (kèm cơ chế fallback an toàn về giá trị mặc định).
+
+---
+
+## 4. Delta Audit cho phiên bản `v1.1.0` — Sidebar Deck & Định dạng bảng hàng loạt
+
+- **Ngày kiểm tra bổ sung:** 2026-12-24
+- **Phạm vi kiểm tra:** `C:\Program Files\LibreOffice\share\registry\main.xcd` (schema `org.openoffice.Office.UI.Sidebar` và `org.openoffice.Office.UI.Factories`).
+
+### Kết quả rà soát
+| Thành phần kiểm tra | Đường dẫn / Node cấu hình | Kết quả |
+| :--- | :--- | :--- |
+| **Danh sách Sidebar Deck của Writer** | `main.xcd` → `Sidebar/Content/DeckList` | Chỉ có các Deck tích hợp sẵn: `PropertyDeck`, `StyleListDeck`, `GalleryDeck`, `NavigatorDeck`, `WriterPageDeck`, `InspectorDeck`, `ManageChangesDeck`, `A11yCheckDeck`, `FindDeck`. **Không có** Deck nào cho phép cấu hình nhanh bộ chuẩn báo cáo hay áp dụng định dạng hàng loạt toàn bộ văn bản & bảng. |
+| **Cơ chế mở rộng Sidebar cho bên thứ ba** | `main.xcd` → `Sidebar` (`WantsAWT = true`) & `Factories/Registered/UIElementFactories` | LibreOffice hỗ trợ chính thức đăng ký Sidebar Deck + Panel cho extension bên thứ ba qua `Sidebar.xcu` + `Factories.xcu` + UNO `XUIElementFactory` / `XToolPanel` / `XSidebarPanel`. |
+| **Định dạng hàng loạt nhiều bảng (Batch Table Formatting)** | `sw/uiconfig/swriter/toolbar/tableobjectbar.xml` & `menubar.xml` | Các lệnh định dạng bảng sẵn có (`.uno:AutoFormat`, viền, màu nền) chỉ tác động lên **một bảng đang đặt con trỏ**, không hỗ trợ áp dụng đồng loạt 1 kiểu chuẩn cho toàn bộ các bảng trong tài liệu cùng lúc với chuẩn hóa văn bản. |
+
+### Kết luận Delta Audit (`v1.1.0`)
+- Đề xuất bổ sung **Sidebar Deck cấu hình trực quan** và tính năng **định dạng hàng loạt toàn bộ bảng biểu** trong `v1.1.0` (chi tiết tại [docs/RFC-001-sidebar-and-batch-table-formatting.md](docs/RFC-001-sidebar-and-batch-table-formatting.md)) giải quyết khoảng trống thực tế chưa có trong LibreOffice Writer và tuân thủ đúng API mở rộng chính thức của LibreOffice.

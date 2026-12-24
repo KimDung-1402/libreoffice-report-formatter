@@ -2,6 +2,21 @@
 
 Mọi thay đổi đáng chú ý của dự án **LibreOffice Writer 1-Click Report Formatter** được ghi nhận trong tệp này theo định dạng [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy ước đánh phiên bản [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-24
+
+### Added
+- **Writer Sidebar Deck & Panel (`ReportFormatterDeck` / `ReportFormatterPanel`):**
+  - Thêm biểu tượng **Chuẩn hóa báo cáo** trực tiếp trên thanh Sidebar bên cạnh của LibreOffice Writer (`extension/Sidebar.xcu`, `extension/Factories.xcu`, `extension/dialogs/ReportFormatterPanel.xdl`, `extension/sidebar_panel.py`).
+  - Cho phép chỉnh trực quan Font chữ, Cỡ chữ, Căn lề, Giãn dòng (%), Thụt đầu dòng (cm), Khoảng cách sau đoạn (pt) và tùy chọn bảng biểu ngay trong Writer với 3 nút: **Chuẩn hóa toàn bộ (1-Click)**, **Lưu config.json**, và **Mặc định** (đồng bộ 2 chiều với `config.json` và nút 1-Click trên thanh Standard).
+- **Định dạng hàng loạt tất cả các bảng (Batch Table Formatting):**
+  - Áp dụng đồng loạt chuẩn trình bày cho toàn bộ `TextTable` trong tài liệu với 4 preset (`academic_blue`, `classic_grid`, `modern_striped`, `text_only`), hỗ trợ viền chuẩn, tô màu nền + in đậm & căn giữa hàng tiêu đề và cỡ chữ riêng cho bảng.
+- **Tài liệu quy trình OSSD mở rộng:**
+  - Lập đề xuất thiết kế kỹ thuật [docs/RFC-001-sidebar-and-batch-table-formatting.md](docs/RFC-001-sidebar-and-batch-table-formatting.md) và bổ sung phần Delta Audit `v1.1.0` vào [AUDIT_REPORT.md](AUDIT_REPORT.md).
+  - Mở rộng `mau_demo_loi_dinh_dang.odt` lên 2 bảng biểu lộn xộn và nâng tổng số unit test lên 8/8 (bao gồm kiểm thử tương thích ngược `config.json` `v1.0.0`).
+
+### Changed
+- Mở rộng schema `config.json` (tương thích ngược 100% với `v1.0.0`) và bổ sung cờ CLI mới trong `scripts/configure.py` (`--indent`, `--bottom-margin`, `--table-style`, `--table-size`, `--no-table-format`).
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

@@ -147,10 +147,10 @@ CONTENT_XML = """<?xml version="1.0" encoding="UTF-8"?>
         <table:table-column table:style-name="DemoTable.A" table:number-columns-repeated="2"/>
         <table:table-row>
           <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
-            <text:p text:style-name="P_Cell1">Hạng mục kiểm thử trong bảng (Calibri 9pt, căn phải)</text:p>
+            <text:p text:style-name="P_Cell1">Hạng mục kiểm thử (Bảng 1 - Calibri 9pt)</text:p>
           </table:table-cell>
           <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
-            <text:p text:style-name="P_Cell2">Kết quả mong đợi (Verdana 15pt, căn giữa)</text:p>
+            <text:p text:style-name="P_Cell2">Kết quả mong đợi (Verdana 15pt)</text:p>
           </table:table-cell>
         </table:table-row>
         <table:table-row>
@@ -158,12 +158,48 @@ CONTENT_XML = """<?xml version="1.0" encoding="UTF-8"?>
             <text:p text:style-name="P_Cell1">Định dạng đồng nhất cả nội dung ô bảng</text:p>
           </table:table-cell>
           <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
-            <text:p text:style-name="P_Cell2">Đạt chuẩn Times New Roman 13pt, Justify, 130%</text:p>
+            <text:p text:style-name="P_Cell2">Chuẩn hóa đồng loạt viền, màu tiêu đề và chữ</text:p>
+          </table:table-cell>
+        </table:table-row>
+        <table:table-row>
+          <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
+            <text:p text:style-name="P_Cell1">Tô sọc hàng xen kẽ (khi chọn preset Hiện đại)</text:p>
+          </table:table-cell>
+          <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
+            <text:p text:style-name="P_Cell2">Áp dụng tức thì từ Sidebar Deck</text:p>
           </table:table-cell>
         </table:table-row>
       </table:table>
 
-      <text:p text:style-name="P_GeorgiaBig">Đoạn 4 - Kết luận (Font Georgia, cỡ 17pt, căn trái, giãn dòng 180%): Tiện ích hỗ trợ gộp toàn bộ thao tác chuẩn hóa vào một ngữ cảnh Hoàn tác (Undo) duy nhất, cho phép nhấn Ctrl+Z một lần để khôi phục nguyên trạng tài liệu ban đầu khi cần so sánh Trước / Sau trong buổi demo.</text:p>
+      <text:p text:style-name="P_GeorgiaBig">Đoạn 4 - Kết luận &amp; Bảng tổng hợp thứ 2 (Font Georgia, cỡ 17pt, căn trái, giãn dòng 180%): Bảng thứ hai bên dưới dùng để minh họa tính năng định dạng hàng loạt cho TẤT CẢ các bảng trong tài liệu cùng một lúc từ Sidebar Panel mới ở phiên bản v1.1.0.</text:p>
+
+      <table:table table:name="BangKetQua" table:style-name="DemoTable">
+        <table:table-column table:style-name="DemoTable.A" table:number-columns-repeated="2"/>
+        <table:table-row>
+          <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
+            <text:p text:style-name="P_Cell2">Phiên bản (Bảng 2)</text:p>
+          </table:table-cell>
+          <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
+            <text:p text:style-name="P_Cell1">Tính năng nổi bật</text:p>
+          </table:table-cell>
+        </table:table-row>
+        <table:table-row>
+          <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
+            <text:p text:style-name="P_Cell1">v1.0.0</text:p>
+          </table:table-cell>
+          <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
+            <text:p text:style-name="P_Cell2">Nút 1-Click Standard Toolbar + config.json</text:p>
+          </table:table-cell>
+        </table:table-row>
+        <table:table-row>
+          <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
+            <text:p text:style-name="P_Cell1">v1.1.0</text:p>
+          </table:table-cell>
+          <table:table-cell table:style-name="DemoTable.Cell" office:value-type="string">
+            <text:p text:style-name="P_Cell2">Sidebar cấu hình trực quan + Định dạng hàng loạt bảng</text:p>
+          </table:table-cell>
+        </table:table-row>
+      </table:table>
     </office:text>
   </office:body>
 </office:document-content>

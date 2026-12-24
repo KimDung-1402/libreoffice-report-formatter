@@ -4,11 +4,11 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 """
-Quick configuration utility for LibreOffice Writer Report Formatter.
+Quick configuration utility for LibreOffice Writer Report Formatter (v1.1.0).
 
-Allows viewing, modifying, resetting `config.json`, and linking or syncing it
-into LibreOffice's user profile so changes apply immediately on the next
-1-Click Format button press (no LibreOffice restart required).
+Allows viewing, modifying, resetting `config.json`, and linking it into
+LibreOffice's user profile so changes sync both ways with the Sidebar panel
+and the 1-Click Standard toolbar button.
 """
 
 import argparse
@@ -22,9 +22,10 @@ sys.path.insert(0, os.path.join(ROOT_DIR, "extension"))
 from chuan_hoa_bao_cao import (  # noqa: E402
     ALIGNMENT_TO_UNO_ENUM,
     DEFAULT_CONFIG,
+    TABLE_STYLE_PRESETS,
     _get_libreoffice_user_dir,
     load_config,
-    validate_and_normalize_config,
+    save_active_config,
 )
 
 REPO_CONFIG_PATH = os.path.join(ROOT_DIR, "config.json")
@@ -44,7 +45,6 @@ def link_profile_to_repo_config():
         raise RuntimeError("Không xác định được thư mục User Profile của LibreOffice.")
     os.makedirs(rf_dir, exist_ok=True)
 
-    # Remove stale direct copy if present so the pointer takes effect cleanly
     stale_copy = os.path.join(rf_dir, "config.json")
     if os.path.isfile(stale_copy):
         os.remove(stale_copy)
@@ -55,21 +55,9 @@ def link_profile_to_repo_config():
     return pointer_file
 
 
-def save_config(path, config):
-    normalized = validate_and_normalize_config(config)
-    # Keep font_size clean integer when whole number
-    if float(normalized["font_size"]).is_integer():
-        normalized["font_size"] = int(normalized["font_size"])
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fp:
-        json.dump(normalized, fp, indent=2, ensure_ascii=False)
-        fp.write("\n")
-    return normalized
-
-
 def main():
     parser = argparse.ArgumentParser(
-        description="Tùy chỉnh nhanh file config.json cho Report Formatter."
+        description="Tùy chỉnh nhanh file config.json cho Report Formatter (v1.1.0)."
     )
     parser.add_argument("--font", help='Tên font chữ (vd: "Times New Roman", "Arial")')
     parser.add_argument("--size", type=float, help="Cỡ chữ tính theo pt (4..200, vd: 13)")
@@ -83,21 +71,39 @@ def main():
         type=int,
         help="Độ giãn dòng Proportional tính theo %% (50..500, vd: 130 cho 1.3)",
     )
+    parser.add_argument("--indent", type=float, help="Thụt đầu dòng đầu đoạn theo cm (0..5)")
+    parser.add_argument(
+        "--bottom-margin",
+        type=float,
+        help="Khoảng cách sau mỗi đoạn theo pt (0..72)",
+    )
+    parser.add_argument(
+        "--table-style",
+        choices=sorted(TABLE_STYLE_PRESETS.keys()),
+        help="Kiểu định dạng hàng loạt cho tất cả các bảng",
+    )
+    parser.add_argument("--table-size", type=float, help="Cỡ chữ trong bảng theo pt (6..72)")
+    parser.add_argument(
+        "--no-table-format",
+        action="store_true",
+        help="Tắt định dạng bảng hàng loạt",
+    )
+    parser.add_argument(
+        "--enable-table-format",
+        action="store_true",
+        help="Bật định dạng bảng hàng loạt",
+    )
     parser.add_argument(
         "--reset",
         action="store_true",
-        help="Khôi phục cấu hình mặc định (Times New Roman, 13pt, justify, 130%%)",
+        help="Khôi phục cấu hình mặc định (v1.1.0)",
     )
     parser.add_argument(
         "--link-profile",
         action="store_true",
         help="Liên kết LibreOffice user profile trỏ trực tiếp tới config.json trong repo",
     )
-    parser.add_argument(
-        "--show",
-        action="store_true",
-        help="Hiển thị cấu hình đang có hiệu lực",
-    )
+    parser.add_argument("--show", action="store_true", help="Hiển thị cấu hình đang hiệu lực")
     args = parser.parse_args()
 
     if args.link_profile:
@@ -105,8 +111,8 @@ def main():
         print(f"[linked] {pointer} -> {REPO_CONFIG_PATH}")
 
     if args.reset:
-        cfg = save_config(REPO_CONFIG_PATH, DEFAULT_CONFIG)
-        print(f"[reset] Đã khôi phục cấu hình mặc định tại {REPO_CONFIG_PATH}:")
+        cfg, path = save_active_config(DEFAULT_CONFIG, config_path=REPO_CONFIG_PATH)
+        print(f"[reset] Đã khôi phục cấu hình mặc định tại {path}:")
         print(json.dumps(cfg, indent=2, ensure_ascii=False))
         return
 
@@ -127,15 +133,32 @@ def main():
     if args.spacing is not None:
         current["line_spacing_percent"] = args.spacing
         updated = True
+    if args.indent is not None:
+        current["first_line_indent_cm"] = args.indent
+        updated = True
+    if args.bottom_margin is not None:
+        current["para_bottom_margin_pt"] = args.bottom_margin
+        updated = True
+    if args.table_style is not None:
+        current["table_style"] = args.table_style
+        updated = True
+    if args.table_size is not None:
+        current["table_font_size"] = args.table_size
+        updated = True
+    if args.no_table_format:
+        current["table_format_enabled"] = False
+        updated = True
+    if args.enable_table_format:
+        current["table_format_enabled"] = True
+        updated = True
 
     if updated:
-        cfg = save_config(REPO_CONFIG_PATH, current)
-        print(f"[saved] Đã cập nhật {REPO_CONFIG_PATH}:")
+        cfg, path = save_active_config(current, config_path=REPO_CONFIG_PATH)
+        print(f"[saved] Đã cập nhật {path}:")
         print(json.dumps(cfg, indent=2, ensure_ascii=False))
-        print("-> Bạn có thể bấm nút 'Chuẩn hóa định dạng báo cáo' ngay mà không cần khởi động lại LibreOffice.")
+        print("-> Bạn có thể bấm nút 'Chuẩn hóa định dạng báo cáo' hoặc Sidebar ngay.")
         return
 
-    # Default action (--show or no flags)
     effective, source = load_config()
     print(f"Nguồn cấu hình đang hiệu lực: {source or '(mặc định tích hợp)'}")
     print(json.dumps(effective, indent=2, ensure_ascii=False))

@@ -90,4 +90,21 @@ Tài liệu này mô tả quy trình kiểm thử nhanh tiện ích mở rộng 
 
 **Kết quả mong đợi (Expected Result):**
 - Extension tự động fallback an toàn về giá trị mặc định: **Times New Roman, 13pt, Justify, 130%**.
-- Toàn bộ 7/7 unit test đều đạt (`OK`).
+- Toàn bộ 8/8 unit test đều đạt (`OK`).
+
+---
+
+## TC-04: Tùy chỉnh trực tiếp trên Sidebar Deck của LibreOffice Writer (`v1.1.0`)
+
+**Mục tiêu:** Xác minh người dùng có thể đổi cấu hình trực tiếp trên thanh Sidebar bên cạnh của Writer mà không cần mở Notepad/CLI, và giá trị tự động đồng bộ xuống `config.json`.
+
+**Các bước thực hiện:**
+1. Mở `mau_demo_loi_dinh_dang.odt` bằng LibreOffice Writer.
+2. Trên thanh Sidebar bên phải (cùng cột với *Properties / Styles / Manage Changes*), bấm biểu tượng **tờ giấy có dấu tích xanh** (*Chuẩn hóa báo cáo*).
+3. Đổi **Font chữ** sang `Arial`, **Cỡ chữ** sang `12`, **Thụt dòng (cm)** sang `1.00`, **Kiểu bảng** sang `Hiện đại (Sọc xen kẽ)`, **Cỡ chữ bảng** sang `11`.
+4. Bấm **"Chuẩn hóa toàn bộ (1-Click)"**.
+
+**Kết quả mong đợi (Expected Result):**
+- Toàn bộ văn bản chuyển sang **Arial 12pt**, thụt đầu dòng `1.0 cm`.
+- Cả **2 bảng** (`BangThongSo` và `BangKetQua`) đồng loạt đổi sang kiểu sọc xen kẽ (hàng tiêu đề nền xanh nhạt in đậm căn giữa, hàng lẻ tô nền xám rất nhẹ, cỡ chữ 11pt).
+- File `config.json` tự động được cập nhật giá trị mới; bấm nút **"Mặc định"** trên Sidebar sẽ khôi phục toàn bộ về chuẩn báo cáo mặc định.
