@@ -1,0 +1,13 @@
+# Reference source code (cloned for audit only)
+reference/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build artifacts (keep release .oxt if desired, or track explicitly)
+build/
+*.tmp
+.DS_Store
+Thumbs.db
