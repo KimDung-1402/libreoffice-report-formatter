@@ -1,0 +1,2 @@
+Tiện ích Chuẩn hóa định dạng báo cáo (1-Click Format) cho LibreOffice Writer.
+Áp dụng đồng thời font chữ, cỡ chữ, căn lề và giãn dòng cho toàn bộ tài liệu theo cấu hình động trong config.json (mặc định: Times New Roman, 13pt, Căn đều 2 bên, giãn dòng 130%).
