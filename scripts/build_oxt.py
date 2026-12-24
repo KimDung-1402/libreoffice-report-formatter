@@ -137,7 +137,7 @@ def generate_icons():
 
 
 def validate_xml_files():
-    xml_exts = (".xml", ".xcu")
+    xml_exts = (".xml", ".xcu", ".xdl")
     for dirpath, _, filenames in os.walk(EXT_DIR):
         for fname in sorted(filenames):
             if fname.lower().endswith(xml_exts):
