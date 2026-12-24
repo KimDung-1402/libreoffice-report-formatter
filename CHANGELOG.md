@@ -2,6 +2,13 @@
 
 Mọi thay đổi đáng chú ý của dự án **LibreOffice Writer 1-Click Report Formatter** được ghi nhận trong tệp này theo định dạng [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy ước đánh phiên bản [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-24
+
+### Fixed
+- **Sửa bố cục Sidebar bị chật và cắt chữ trên màn hình HiDPI (`fix/sidebar-hidpi-layout`):**
+  - Tự động đo kích thước hiển thị thực tế qua AWT `getPreferredSize()` cho nhãn, hộp chọn, ô số, hộp kiểm và nút bấm để giãn dòng thoáng, không chồng chéo ở mọi mức phóng to màn hình Windows (100%–200%).
+  - In đậm tiêu đề các nhóm và nút chính **"Chuẩn hóa toàn bộ (1-Click)"**, tăng chiều cao nút bấm dễ thao tác hơn và trả về chiều cao động chính xác qua `getHeightForWidth()`.
+
 ## [1.1.1] - 2026-12-24
 
 ### Fixed

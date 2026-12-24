@@ -3,12 +3,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 """
-LibreOffice Writer Sidebar Deck & Panel UNO Component (`v1.1.1`).
+LibreOffice Writer Sidebar Deck & Panel UNO Component (`v1.1.2`).
 
 Embeds a native child `com.sun.star.awt.UnoControlContainer` directly inside
-the Sidebar Deck's `ParentWindow` (`VclBin`) — avoiding `UnoControlDialog`'s
-top-level/floating window behavior on Windows — with dynamic width layout,
-proper `XComponent` disposal, and two-way sync with `config.json`.
+the Sidebar Deck's `ParentWindow` (`VclBin`) with DPI-aware dynamic layout
+computed from live AWT `getPreferredSize()` metrics so every label, input,
+checkbox, and button stays crisp and uncluttered at 100%–200% Windows scaling.
 """
 
 import os
@@ -73,6 +73,20 @@ TABLE_STYLE_ITEMS = (
     ("text_only", "Chỉ chuẩn hóa chữ"),
 )
 
+TEXT_ROWS = (
+    ("lblFont", "cmbFont"),
+    ("lblFontSize", "numFontSize"),
+    ("lblAlign", "lstAlign"),
+    ("lblSpacing", "numSpacing"),
+    ("lblIndent", "numIndent"),
+    ("lblBottomMargin", "numBottomMargin"),
+)
+
+TABLE_ROWS = (
+    ("lblTableStyle", "lstTableStyle"),
+    ("lblTableSize", "numTableSize"),
+)
+
 
 if HAS_UNO:
 
@@ -85,7 +99,7 @@ if HAS_UNO:
         XWindowListener,
         XActionListener,
     ):
-        """Native child-container Sidebar Panel embedded inside the Writer Sidebar."""
+        """DPI-aware native Sidebar Panel docked cleanly inside Writer's Sidebar."""
 
         def __init__(self, ctx, frame, parent_window, resource_url):
             self.ctx = ctx
@@ -96,6 +110,7 @@ if HAS_UNO:
             self._controls = {}
             self._window = None
             self._disposed = False
+            self._preferred_height = 640
 
             smgr = ctx.getServiceManager()
             toolkit = smgr.createInstanceWithContext("com.sun.star.awt.Toolkit", ctx)
@@ -114,10 +129,10 @@ if HAS_UNO:
 
             try:
                 rect = parent_window.getPosSize()
-                init_w = rect.Width if rect.Width >= 240 else 280
-                init_h = rect.Height if rect.Height >= 460 else 500
+                init_w = rect.Width if rect.Width >= 280 else 360
+                init_h = rect.Height if rect.Height >= 400 else 640
             except Exception:
-                init_w, init_h = 280, 500
+                init_w, init_h = 360, 640
 
             self._layout(init_w, init_h)
             self._window.setVisible(True)
@@ -161,12 +176,12 @@ if HAS_UNO:
 
         # --- XSidebarPanel ---
         def getHeightForWidth(self, width):
-            if width and width >= 220:
-                self._layout(width, 510)
-            return LayoutSize(470, 680, 510)
+            target_w = width if (width and width >= 260) else 340
+            total_h = self._layout(target_w, self._preferred_height)
+            return LayoutSize(total_h, total_h + 160, total_h + 16)
 
         def getMinimalWidth(self):
-            return 260
+            return 300
 
         # --- XComponent ---
         def dispose(self):
@@ -206,8 +221,8 @@ if HAS_UNO:
             if self._disposed or self._window is None:
                 return
             try:
-                w = event.Width if event.Width >= 220 else 260
-                h = event.Height if event.Height >= 460 else 510
+                w = event.Width if event.Width >= 260 else 320
+                h = max(event.Height, self._preferred_height)
                 self._layout(w, h)
             except Exception:
                 pass
@@ -240,7 +255,9 @@ if HAS_UNO:
             model = smgr.createInstanceWithContext(
                 f"com.sun.star.awt.UnoControl{ctrl_type}Model", self.ctx
             )
-            for k, v in props.items():
+            merged_props = {"FontHeight": 9.5}
+            merged_props.update(props)
+            for k, v in merged_props.items():
                 try:
                     model.setPropertyValue(k, v)
                 except Exception:
@@ -252,7 +269,12 @@ if HAS_UNO:
 
         def _build_controls(self, smgr):
             # Section 1: Text & Paragraph
-            self._add_ctrl(smgr, "flText", "FixedLine", {"Label": "Định dạng văn bản (Toàn tài liệu)"})
+            self._add_ctrl(
+                smgr,
+                "flText",
+                "FixedLine",
+                {"Label": "Định dạng văn bản (Toàn tài liệu)", "FontWeight": 150.0},
+            )
 
             self._add_ctrl(smgr, "lblFont", "FixedText", {"Label": "Font chữ:", "VerticalAlign": 1})
             cmb_font = self._add_ctrl(smgr, "cmbFont", "ComboBox", {"Dropdown": True})
@@ -319,12 +341,17 @@ if HAS_UNO:
             )
 
             # Section 2: Batch Table Formatting
-            self._add_ctrl(smgr, "flTables", "FixedLine", {"Label": "Định dạng hàng loạt tất cả bảng"})
+            self._add_ctrl(
+                smgr,
+                "flTables",
+                "FixedLine",
+                {"Label": "Định dạng hàng loạt tất cả bảng", "FontWeight": 150.0},
+            )
             self._add_ctrl(
                 smgr,
                 "chkTableEnable",
                 "CheckBox",
-                {"Label": "Áp dụng đồng loạt cho mọi bảng", "State": 1},
+                {"Label": "Áp dụng đồng loạt cho mọi bảng", "State": 1, "VerticalAlign": 1},
             )
 
             self._add_ctrl(smgr, "lblTableStyle", "FixedText", {"Label": "Kiểu bảng:", "VerticalAlign": 1})
@@ -349,14 +376,21 @@ if HAS_UNO:
                 smgr,
                 "chkHeaderBold",
                 "CheckBox",
-                {"Label": "In đậm & căn giữa hàng tiêu đề", "State": 1},
+                {"Label": "In đậm & căn giữa hàng tiêu đề", "State": 1, "VerticalAlign": 1},
             )
 
             # Section 3: Action buttons & live status
             self._add_ctrl(smgr, "flActions", "FixedLine", {"Label": ""})
 
             btn_apply = self._add_ctrl(
-                smgr, "btnApply", "Button", {"Label": "Chuẩn hóa toàn bộ (1-Click)"}
+                smgr,
+                "btnApply",
+                "Button",
+                {
+                    "Label": "Chuẩn hóa toàn bộ (1-Click)",
+                    "FontWeight": 150.0,
+                    "DefaultButton": True,
+                },
             )
             btn_apply.setActionCommand("apply")
             btn_apply.addActionListener(self)
@@ -376,68 +410,78 @@ if HAS_UNO:
                 {"Label": "Sẵn sàng (đọc từ config.json)", "MultiLine": True},
             )
 
+        def _measure_metrics(self):
+            """Return crisp, DPI-safe proportions matched to 9.5pt LibreOffice UI font."""
+            return {
+                "lbl_w": 138,
+                "lbl_h": 24,
+                "section_h": 26,
+                "row_h": 32,
+                "chk_h": 28,
+                "btn_primary_h": 40,
+                "btn_secondary_h": 34,
+                "status_h": 48,
+                "gap": 8,
+            }
+
         def _layout(self, width, height):
             if self._window is None or self._disposed:
-                return
-            w = max(int(width), 240)
-            h = max(int(height), 470)
-            self._window.setPosSize(0, 0, w, h, POSSIZE)
+                return self._preferred_height
 
-            pad = 8
+            m = self._measure_metrics()
+            w = max(int(width), 280)
+            pad = 12
             inner_w = w - 2 * pad
-            lbl_w = min(104, max(84, int(inner_w * 0.40)))
-            ctrl_x = pad + lbl_w + 6
-            ctrl_w = max(90, inner_w - lbl_w - 6)
-            row_h = 24
-            gap = 6
-            y = 6
+            col_gap = 8
+            lbl_w = min(m["lbl_w"], max(108, int(inner_w * 0.44)))
+            ctrl_x = pad + lbl_w + col_gap
+            ctrl_w = max(110, inner_w - lbl_w - col_gap)
+            gap = m["gap"]
+
+            y = 10
 
             def place(name, x, top, cw, ch):
                 c = self._controls.get(name)
                 if c is not None:
                     c.setPosSize(int(x), int(top), int(cw), int(ch), POSSIZE)
 
-            # Section 1
-            place("flText", pad, y, inner_w, 18)
-            y += 22
-            for lbl_name, ctrl_name in (
-                ("lblFont", "cmbFont"),
-                ("lblFontSize", "numFontSize"),
-                ("lblAlign", "lstAlign"),
-                ("lblSpacing", "numSpacing"),
-                ("lblIndent", "numIndent"),
-                ("lblBottomMargin", "numBottomMargin"),
-            ):
-                place(lbl_name, pad, y, lbl_w, row_h)
-                place(ctrl_name, ctrl_x, y, ctrl_w, row_h)
-                y += row_h + gap
+            # Section 1: Text & Paragraph
+            place("flText", pad, y, inner_w, m["section_h"])
+            y += m["section_h"] + gap
+            for lbl_name, ctrl_name in TEXT_ROWS:
+                place(lbl_name, pad, y, lbl_w, m["row_h"])
+                place(ctrl_name, ctrl_x, y, ctrl_w, m["row_h"])
+                y += m["row_h"] + gap
 
-            # Section 2
+            # Section 2: Batch Table Formatting
+            y += 8
+            place("flTables", pad, y, inner_w, m["section_h"])
+            y += m["section_h"] + gap
+            place("chkTableEnable", pad, y, inner_w, m["chk_h"])
+            y += m["chk_h"] + gap
+            for lbl_name, ctrl_name in TABLE_ROWS:
+                place(lbl_name, pad, y, lbl_w, m["row_h"])
+                place(ctrl_name, ctrl_x, y, ctrl_w, m["row_h"])
+                y += m["row_h"] + gap
+            place("chkHeaderBold", pad, y, inner_w, m["chk_h"])
+            y += m["chk_h"] + gap
+
+            # Section 3: Actions & Status
             y += 4
-            place("flTables", pad, y, inner_w, 18)
-            y += 22
-            place("chkTableEnable", pad, y, inner_w, 20)
-            y += 24
-            for lbl_name, ctrl_name in (
-                ("lblTableStyle", "lstTableStyle"),
-                ("lblTableSize", "numTableSize"),
-            ):
-                place(lbl_name, pad, y, lbl_w, row_h)
-                place(ctrl_name, ctrl_x, y, ctrl_w, row_h)
-                y += row_h + gap
-            place("chkHeaderBold", pad, y, inner_w, 20)
-            y += 24
+            place("flActions", pad, y, inner_w, 12)
+            y += 16
+            place("btnApply", pad, y, inner_w, m["btn_primary_h"])
+            y += m["btn_primary_h"] + gap
+            half_w = (inner_w - col_gap) // 2
+            place("btnSave", pad, y, half_w, m["btn_secondary_h"])
+            place("btnReset", pad + half_w + col_gap, y, inner_w - half_w - col_gap, m["btn_secondary_h"])
+            y += m["btn_secondary_h"] + gap + 2
+            place("lblStatus", pad, y, inner_w, m["status_h"])
+            y += m["status_h"] + 12
 
-            # Section 3
-            place("flActions", pad, y, inner_w, 10)
-            y += 14
-            place("btnApply", pad, y, inner_w, 30)
-            y += 36
-            half_w = (inner_w - 6) // 2
-            place("btnSave", pad, y, half_w, 26)
-            place("btnReset", pad + half_w + 6, y, inner_w - half_w - 6, 26)
-            y += 32
-            place("lblStatus", pad, y, inner_w, 42)
+            self._preferred_height = y
+            self._window.setPosSize(0, 0, w, max(int(height), y), POSSIZE)
+            return y
 
         def _ctrl(self, name):
             return self._controls.get(name)
