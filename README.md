@@ -1,25 +1,23 @@
 # LibreOffice Writer — Chuẩn hóa định dạng báo cáo (1-Click Report Formatter)
 
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](LICENSE)
-[![Release: v1.0.0](https://img.shields.io/badge/Release-v1.0.0-blue.svg)](CHANGELOG.md)
+[![Release: v1.1.0](https://img.shields.io/badge/Release-v1.1.0-blue.svg)](CHANGELOG.md)
 [![LibreOffice: 7.0+](https://img.shields.io/badge/LibreOffice-7.0%2B-green.svg)](https://www.libreoffice.org/)
 
-Tiện ích mở rộng (**LibreOffice Extension — `.oxt`**) mã nguồn mở cho **LibreOffice Writer**, bổ sung nút bấm **"Chuẩn hóa định dạng báo cáo (1-Click Format)"** ngay trên thanh công cụ **Standard**. Chỉ với **1 lần bấm**, toàn bộ văn bản (bao gồm cả các cụm ký tự có định dạng trực tiếp khác nhau và nội dung bên trong bảng) được đồng bộ ngay về bộ chuẩn báo cáo có thể tùy chỉnh linh hoạt qua file `config.json`.
+Tiện ích mở rộng (**LibreOffice Extension — `.oxt`**) mã nguồn mở cho **LibreOffice Writer**, tích hợp đồng thời nút **"Chuẩn hóa định dạng báo cáo (1-Click Format)"** trên thanh công cụ **Standard** và bảng cấu hình trực quan **Sidebar Deck ("Chuẩn hóa báo cáo")** ngay trên thanh bên của Writer. Chỉ với **1 lần bấm**, toàn bộ văn bản, đoạn văn và **tất cả các bảng** trong tài liệu được chuẩn hóa đồng loạt theo cấu hình trong `config.json`.
 
 ---
 
 ## 1. Tính năng nổi bật
 
+- **Sidebar Deck trực quan (`v1.1.0`):** Xuất hiện ngay trên thanh công cụ bên (Sidebar) của LibreOffice Writer cùng hàng với *Properties / Styles / Manage Changes*. Cho phép chọn nhanh Font chữ, Cỡ chữ, Căn lề, Giãn dòng (%), Thụt đầu dòng (cm), Khoảng cách đoạn (pt) và kiểu bảng — đồng bộ 2 chiều với `config.json`.
+- **Định dạng hàng loạt tất cả các bảng (`v1.1.0`):** Tự động chuẩn hóa đồng loạt mọi bảng biểu trong tài liệu với 4 preset (*Chuẩn học thuật xanh*, *Lưới tối giản đen trắng*, *Báo cáo hiện đại sọc xen kẽ*, *Chỉ chuẩn hóa chữ*), viền đồng bộ, in đậm & căn giữa hàng tiêu đề, cỡ chữ bảng riêng.
 - **1-Click Format trên thanh công cụ Standard:** Gắn trực tiếp ngay sau nút *Clone Formatting* (`.uno:FormatPaintbrush`) trong LibreOffice Writer, đồng thời có mặt trong menu *Tools → Add-Ons*.
 - **Thông số mặc định chuẩn báo cáo học thuật/hành chính:**
-  - **Font chữ:** `Times New Roman`
-  - **Cỡ chữ:** `13 pt`
-  - **Căn lề:** `Căn đều 2 bên (Justify / ParagraphAdjust.BLOCK)`
-  - **Giãn dòng:** `1.3 (Proportional 130%)`
-- **Cấu hình động qua `config.json`:** Không đóng cứng (hard-code) 4 thông số trong mã nguồn. Người dùng có thể tự sửa file `config.json` (hoặc dùng script `scripts/configure.py`) để đổi font, cỡ chữ, căn lề, độ giãn dòng **mà không cần sửa code hay khởi động lại LibreOffice**.
+  - **Font chữ:** `Times New Roman` | **Cỡ chữ:** `13 pt` | **Căn lề:** `Justify` | **Giãn dòng:** `130% (1.3)` | **Bảng:** Preset `academic_blue`, cỡ `12 pt`, tiêu đề đậm.
 - **An toàn & Hỗ trợ Hoàn tác (Undo):**
-  - Tự động **fallback** về giá trị mặc định nếu `config.json` bị thiếu, hỏng cú pháp JSON hoặc chứa giá trị ngoài vùng hợp lệ.
-  - Gộp toàn bộ thay đổi vào 1 ngữ cảnh Undo duy nhất — chỉ cần nhấn `Ctrl + Z` một lần để hoàn tác toàn bộ.
+  - Tự động **fallback** về giá trị mặc định nếu `config.json` thiếu/lỗi JSON; tương thích ngược 100% với `config.json` của `v1.0.0`.
+  - Gộp toàn bộ thay đổi (văn bản + tất cả bảng) vào 1 ngữ cảnh Undo duy nhất (`Ctrl + Z`).
 
 ---
 
@@ -78,7 +76,13 @@ Bạn có thể chỉnh sửa trực tiếp file `config.json` ở thư mục g�
   "font_name": "Times New Roman",
   "font_size": 13,
   "alignment": "justify",
-  "line_spacing_percent": 130
+  "line_spacing_percent": 130,
+  "first_line_indent_cm": 0.0,
+  "para_bottom_margin_pt": 6.0,
+  "table_format_enabled": true,
+  "table_style": "academic_blue",
+  "table_font_size": 12,
+  "table_header_bold": true
 }
 ```
 
@@ -88,6 +92,12 @@ Bạn có thể chỉnh sửa trực tiếp file `config.json` ở thư mục g�
 | `font_size` | `number` | Cỡ chữ theo điểm (`pt`), từ `4` đến `200` | `13` |
 | `alignment` | `string` | `"left"`, `"right"`, `"center"`, `"justify"` | `"justify"` |
 | `line_spacing_percent` | `integer` | Giãn dòng Proportional tính theo `%`, từ `50` đến `500` (`130` = `1.3`) | `130` |
+| `first_line_indent_cm` | `number` | Thụt đầu dòng đầu đoạn theo `cm` (`0.0` đến `5.0`) | `0.0` |
+| `para_bottom_margin_pt` | `number` | Khoảng cách sau mỗi đoạn theo `pt` (`0.0` đến `72.0`) | `6.0` |
+| `table_format_enabled` | `boolean` | Bật/tắt định dạng hàng loạt tất cả các bảng | `true` |
+| `table_style` | `string` | `"academic_blue"`, `"classic_grid"`, `"modern_striped"`, `"text_only"` | `"academic_blue"` |
+| `table_font_size` | `number` | Cỡ chữ trong bảng theo `pt` (`6` đến `72`) | `12` |
+| `table_header_bold` | `boolean` | In đậm & căn giữa hàng tiêu đề đầu tiên của mọi bảng | `true` |
 
 ### Hoặc dùng script CLI chỉnh sửa nhanh (`scripts/configure.py`):
 
