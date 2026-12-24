@@ -1,0 +1,2 @@
+1-Click Report Formatter for LibreOffice Writer.
+Standardizes font, font size, paragraph alignment, and line spacing across the entire document using customizable settings in config.json (defaults: Times New Roman, 13pt, Justify, 130% line spacing).

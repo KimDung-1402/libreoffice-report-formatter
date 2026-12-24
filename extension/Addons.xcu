@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:component-data
+    xmlns:oor="http://openoffice.org/2001/registry"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    oor:name="Addons"
+    oor:package="org.openoffice.Office">
+  <node oor:name="AddonUI">
+
+    <!-- Attach 1-Click Format button directly onto Writer's Standard Toolbar -->
+    <node oor:name="OfficeToolbarMerging">
+      <node oor:name="org.libreoffice.reportformatter.standardbar" oor:op="replace">
+        <node oor:name="T01" oor:op="replace">
+          <prop oor:name="MergeToolBar" oor:type="xs:string">
+            <value>standardbar</value>
+          </prop>
+          <prop oor:name="MergePoint" oor:type="xs:string">
+            <value>.uno:FormatPaintbrush</value>
+          </prop>
+          <prop oor:name="MergeCommand" oor:type="xs:string">
+            <value>AddAfter</value>
+          </prop>
+          <prop oor:name="MergeFallback" oor:type="xs:string">
+            <value>AddLast</value>
+          </prop>
+          <prop oor:name="MergeContext" oor:type="xs:string">
+            <value>com.sun.star.text.TextDocument</value>
+          </prop>
+          <node oor:name="ToolBarItems">
+            <node oor:name="FormatReportButton" oor:op="replace">
+              <prop oor:name="URL" oor:type="xs:string">
+                <value>org.libreoffice.reportformatter:FormatReport</value>
+              </prop>
+              <prop oor:name="Title" oor:type="xs:string">
+                <value xml:lang="en-US">Chuẩn hóa định dạng báo cáo (1-Click Format)</value>
+                <value xml:lang="vi">Chuẩn hóa định dạng báo cáo (1-Click Format)</value>
+              </prop>
+              <prop oor:name="Target" oor:type="xs:string">
+                <value>_self</value>
+              </prop>
+              <prop oor:name="Context" oor:type="xs:string">
+                <value>com.sun.star.text.TextDocument</value>
+              </prop>
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
+
+    <!-- Also expose under Tools -> Add-Ons menu for quick keyboard/menu access -->
+    <node oor:name="AddonMenu">
+      <node oor:name="org.libreoffice.reportformatter.MenuItem" oor:op="replace">
+        <prop oor:name="URL" oor:type="xs:string">
+          <value>org.libreoffice.reportformatter:FormatReport</value>
+        </prop>
+        <prop oor:name="Title" oor:type="xs:string">
+          <value xml:lang="en-US">Chuẩn hóa định dạng báo cáo (1-Click Format)</value>
+          <value xml:lang="vi">Chuẩn hóa định dạng báo cáo (1-Click Format)</value>
+        </prop>
+        <prop oor:name="Target" oor:type="xs:string">
+          <value>_self</value>
+        </prop>
+        <prop oor:name="Context" oor:type="xs:string">
+          <value>com.sun.star.text.TextDocument</value>
+        </prop>
+      </node>
+    </node>
+
+    <!-- Custom toolbar button icons (16x16 small & 26x26 large) -->
+    <node oor:name="Images">
+      <node oor:name="org.libreoffice.reportformatter.Images" oor:op="replace">
+        <prop oor:name="URL" oor:type="xs:string">
+          <value>org.libreoffice.reportformatter:FormatReport</value>
+        </prop>
+        <node oor:name="UserDefinedImages">
+          <prop oor:name="ImageSmallURL" oor:type="xs:string">
+            <value>%origin%/icons/format_report_16.png</value>
+          </prop>
+          <prop oor:name="ImageBigURL" oor:type="xs:string">
+            <value>%origin%/icons/format_report_26.png</value>
+          </prop>
+          <prop oor:name="ImageSmallHCURL" oor:type="xs:string">
+            <value>%origin%/icons/format_report_16.png</value>
+          </prop>
+          <prop oor:name="ImageBigHCURL" oor:type="xs:string">
+            <value>%origin%/icons/format_report_26.png</value>
+          </prop>
+        </node>
+      </node>
+    </node>
+
+  </node>
+</oor:component-data>

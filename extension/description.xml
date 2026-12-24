@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description
+    xmlns="http://openoffice.org/extensions/description/2006"
+    xmlns:d="http://openoffice.org/extensions/description/2006"
+    xmlns:xlink="http://www.w3.org/1999/xlink">
+  <identifier value="org.libreoffice.reportformatter"/>
+  <version value="1.0.0"/>
+  <display-name>
+    <name lang="en-US">Report Formatter (1-Click Chuẩn hóa định dạng báo cáo)</name>
+    <name lang="vi">Chuẩn hóa định dạng báo cáo (1-Click Format)</name>
+  </display-name>
+  <publisher>
+    <name xlink:href="https://github.com/libreoffice-report-formatter" lang="en-US">Open Source Report Formatter Contributors</name>
+  </publisher>
+  <extension-description>
+    <src xlink:href="description/desc_en.txt" lang="en-US"/>
+    <src xlink:href="description/desc_vi.txt" lang="vi"/>
+  </extension-description>
+  <dependencies>
+    <d:LibreOffice-minimal-version value="7.0" d:name="LibreOffice 7.0+"/>
+  </dependencies>
+</description>
